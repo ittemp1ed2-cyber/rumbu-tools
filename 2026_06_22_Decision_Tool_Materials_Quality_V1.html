@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Materials Quality Decision Tool | Mat Extruder Dept | Rumbu Industries Group</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --purple:    #4B0082;
+    --violet:    #7B2FBE;
+    --lavender:  #EDE7F6;
+    --lilac:     #F5F0FF;
+    --white:     #FFFFFF;
+    --ink:       #1A1A2E;
+    --muted:     #6B6B8A;
+    --green:     #1B5E20;
+    --green-bg:  #E8F5E9;
+    --green-bd:  #A5D6A7;
+    --amber:     #E65100;
+    --amber-bg:  #FFF3E0;
+    --amber-bd:  #FFCC80;
+    --red:       #B71C1C;
+    --red-bg:    #FDECEA;
+    --red-bd:    #EF9A9A;
+    --blue:      #0D47A1;
+    --blue-bg:   #E3F2FD;
+    --blue-bd:   #90CAF9;
+  }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--lilac);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: var(--purple);
+    color: var(--white);
+    padding: 18px 28px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .header h1 { font-size: 14px; font-weight: 700; line-height: 1.4; }
+  .header .meta { font-size: 10px; opacity: 0.75; text-align: right; line-height: 1.6; }
+
+  .sub-header {
+    background: var(--violet);
+    color: var(--white);
+    padding: 8px 28px;
+    font-size: 11px;
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    opacity: 0.95;
+  }
+
+  /* ── Layout ── */
+  .main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px 20px 48px;
+  }
+
+  /* ── Intro card ── */
+  .intro-card {
+    background: var(--white);
+    border-left: 4px solid var(--violet);
+    border-radius: 0 10px 10px 0;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+  .intro-card strong { color: var(--purple); }
+
+  /* ── Form section ── */
+  .form-card {
+    background: var(--white);
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(75,0,130,0.08);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .form-card h2 {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--purple);
+    border-bottom: 2px solid var(--lavender);
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── Field groups ── */
+  .field-group { margin-bottom: 18px; }
+  .field-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--violet);
+    margin-bottom: 6px;
+  }
+  .field-group select,
+  .field-group input[type="text"],
+  .field-group input[type="number"] {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1.5px solid #CCCCCC;
+    border-radius: 7px;
+    font-size: 12px;
+    font-family: inherit;
+    color: var(--ink);
+    background: var(--white);
+    transition: border-color 0.2s;
+  }
+  .field-group select:focus,
+  .field-group input:focus {
+    outline: none;
+    border-color: var(--violet);
+    box-shadow: 0 0 0 3px rgba(123,47,190,0.12);
+  }
+
+  /* ── Checklist ── */
+  .checklist { display: flex; flex-direction: column; gap: 8px; }
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--lilac);
+    border: 1.5px solid var(--lavender);
+    border-radius: 8px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    user-select: none;
+  }
+  .check-item:hover { background: var(--lavender); border-color: var(--violet); }
+  .check-item input[type="radio"],
+  .check-item input[type="checkbox"] {
+    margin-top: 1px;
+    flex-shrink: 0;
+    accent-color: var(--violet);
+    width: 16px; height: 16px;
+    cursor: pointer;
+  }
+  .check-item .check-label { font-size: 12px; line-height: 1.5; }
+  .check-item .check-label strong { color: var(--purple); }
+  .check-item .check-label small {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 2px;
+  }
+
+  /* ── Two-col grid ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* ── Run button ── */
+  .run-btn {
+    width: 100%;
+    background: var(--purple);
+    color: var(--white);
+    border: none;
+    border-radius: 9px;
+    padding: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    margin-top: 8px;
+    letter-spacing: 0.03em;
+  }
+  .run-btn:hover { background: var(--violet); transform: translateY(-1px); }
+  .run-btn:active { transform: translateY(0); }
+
+  .reset-btn {
+    width: 100%;
+    background: transparent;
+    color: var(--muted);
+    border: 1.5px solid #CCCCCC;
+    border-radius: 9px;
+    padding: 10px;
+    font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .reset-btn:hover { border-color: var(--violet); color: var(--violet); }
+
+  /* ── Result panel ── */
+  .result-panel {
+    border-radius: 12px;
+    padding: 24px;
+    margin-top: 20px;
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  .result-panel.show { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .result-accept  { background: var(--green-bg);  border: 2px solid var(--green-bd);  }
+  .result-quarantine { background: var(--amber-bg); border: 2px solid var(--amber-bd); }
+  .result-reject  { background: var(--red-bg);    border: 2px solid var(--red-bd);    }
+  .result-info    { background: var(--blue-bg);   border: 2px solid var(--blue-bd);   }
+
+  .result-verdict {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .verdict-accept     { color: var(--green); }
+  .verdict-quarantine { color: var(--amber); }
+  .verdict-reject     { color: var(--red); }
+
+  .result-summary {
+    font-size: 12px;
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+
+  .action-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 11px;
+    line-height: 1.5;
+    padding: 8px 10px;
+    border-radius: 7px;
+    background: rgba(255,255,255,0.6);
+  }
+  .action-num {
+    font-weight: 700;
+    font-size: 11px;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--white);
+    background: var(--purple);
+    margin-top: 1px;
+  }
+
+  .result-ref {
+    font-size: 10px;
+    color: var(--muted);
+    border-top: 1px solid rgba(0,0,0,0.1);
+    padding-top: 10px;
+    margin-top: 10px;
+  }
+
+  /* ── Log section ── */
+  .log-section {
+    background: var(--white);
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(75,0,130,0.08);
+    padding: 20px 24px;
+    margin-top: 20px;
+  }
+  .log-section h2 {
+    font-size: 13px; font-weight: 700; color: var(--purple);
+    border-bottom: 2px solid var(--lavender);
+    padding-bottom: 8px; margin-bottom: 14px;
+    text-transform: uppercase; letter-spacing: 0.05em;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .clear-log-btn {
+    font-size: 10px; font-weight: 600; color: var(--muted);
+    background: none; border: 1px solid #CCCCCC;
+    border-radius: 5px; padding: 3px 8px; cursor: pointer;
+    font-family: inherit;
+  }
+  .clear-log-btn:hover { color: var(--red); border-color: var(--red); }
+
+  .log-table { width: 100%; border-collapse: collapse; font-size: 10px; }
+  .log-table th {
+    background: var(--purple); color: var(--white);
+    padding: 6px 8px; text-align: left; font-weight: 700;
+  }
+  .log-table td { padding: 6px 8px; border-bottom: 1px solid var(--lavender); }
+  .log-table tr:nth-child(even) td { background: var(--lilac); }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px; border-radius: 10px;
+    font-size: 9px; font-weight: 700;
+  }
+  .badge-accept     { background: var(--green-bg);  color: var(--green); }
+  .badge-quarantine { background: var(--amber-bg);  color: var(--amber); }
+  .badge-reject     { background: var(--red-bg);    color: var(--red); }
+
+  .empty-log {
+    text-align: center; color: var(--muted);
+    font-size: 11px; padding: 20px 0; font-style: italic;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    background: var(--purple);
+    color: rgba(255,255,255,0.6);
+    font-size: 10px;
+    padding: 10px 28px;
+    text-align: center;
+    margin-top: 32px;
+  }
+
+  /* ── Progress bar ── */
+  .progress-wrap {
+    height: 4px;
+    background: var(--lavender);
+    border-radius: 2px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: var(--violet);
+    border-radius: 2px;
+    transition: width 0.3s;
+  }
+
+  .section-num {
+    display: inline-block;
+    background: var(--purple);
+    color: var(--white);
+    font-size: 10px;
+    font-weight: 700;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 22px;
+    margin-right: 6px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <h1>RUMBU INDUSTRIES GROUP<br>
+    <span style="font-weight:400;opacity:0.85;font-size:12px;">
+      Materials Quality Decision Tool — Mat Extruder Department
+    </span>
+  </h1>
+  <div class="meta">
+    AI Assistant Programme | Deliverable #28<br>
+    Adamu Nuhu Bari | 22 Jun 2026 | INTERNAL
+  </div>
+</div>
+<div class="sub-header">
+  <span>📍 Rumbu Main Mat Factory, Hadejia Road, Kano</span>
+  <span>🎯 Use this tool when materials arrive from the Raw Materials Store</span>
+  <span>📋 Every decision is logged below for reference</span>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- Intro -->
+  <div class="intro-card">
+    <strong>Purpose:</strong> This tool guides the Department Manager or Shift Leader through a
+    structured materials quality decision when materials arrive from the Raw Materials Store.
+    It covers all 7 input materials used in the Mat Extruder Department. Answer each question,
+    then click <strong>Get Decision</strong> to receive a verdict of Accept, Quarantine, or Reject
+    with specific action steps. Every decision is logged in the session record below.
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+  </div>
+
+  <!-- FORM -->
+  <div class="form-card">
+    <h2><span class="section-num">1</span> Material Identification</h2>
+    <div class="two-col">
+      <div class="field-group">
+        <label>Material Type</label>
+        <select id="material" onchange="updateProgress()">
+          <option value="">— Select material —</option>
+          <option value="PP (Polypropylene)">PP (Polypropylene)</option>
+          <option value="Recycling Colour">Recycling Colour</option>
+          <option value="Recycling Black">Recycling Black</option>
+          <option value="Calcium Colour">Calcium Colour</option>
+          <option value="Calcium Black">Calcium Black</option>
+          <option value="Colour Masterbatch">Colour Masterbatch</option>
+          <option value="Black Masterbatch">Black Masterbatch</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Quantity Received (KG)</label>
+        <input type="number" id="quantity" placeholder="e.g. 500"
+               min="1" onchange="updateProgress()">
+      </div>
+      <div class="field-group">
+        <label>Batch / Delivery Reference</label>
+        <input type="text" id="batch" placeholder="e.g. PO-003 / Store Issue SI-002"
+               onchange="updateProgress()">
+      </div>
+      <div class="field-group">
+        <label>Checked By</label>
+        <input type="text" id="checker" placeholder="Name and role"
+               onchange="updateProgress()">
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <h2><span class="section-num">2</span> Visual and Physical Inspection</h2>
+    <div class="checklist">
+      <label class="check-item">
+        <input type="radio" name="appearance" value="pass" onchange="updateProgress()">
+        <span class="check-label">
+          <strong>✅ Appearance matches expected standard</strong>
+          <small>Colour, texture, and granule/pellet size are consistent with previous accepted batches.</small>
+        </span>
+      </label>
+      <label class="check-item">
+        <input type="radio" name="appearance" value="minor" onchange="updateProgress()">
+        <span class="check-label">
+          <strong>⚠️ Minor variation in appearance</strong>
+          <small>Slight colour difference or granule size variation, but within a tolerable range.</small>
+        </span>
+      </label>
+      <label class="check-item">
+        <input type="radio" name="appearance" value="fail" onchange="updateProgress()">
+        <span class="check-label">
+          <strong>❌ Significant variation or contamination visible</strong>
+          <small>Clear colour difference, foreign material present, clumping, moisture, or unusual odour.</small>
+        </span>
+      </label>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <h2><span class="section-num">3</span> Packaging and Labelling</h2>
+    <div class="checklist">
+      <label class="check-item">
+        <input type="radio" name="packaging" value="pass" onchange="updateProgress()">
+        <span class="check-label">
+          <strong>✅ Packaging intact, label matches order</strong>
+          <small>Bags/sacks are sealed, undamaged, and the label matches the material ordered.</small>
+        </span>
+      </label>
+      <label class="check-item">
+        <input type="radio" name="packaging" value="minor" onchange="updateProgress()">
+        <span class="check-label">
+          <strong>⚠️ Minor packaging damage, material appears unaffected</strong>
+          <small>Some bags torn or resealed, but material inside appears uncontaminated.</small>
+        </span>
+      </label>
+      <label class="check-item">
+        <input type="radio" name="packaging" value="fail" onchange="updateProgress()">
+        <span class="check-label">
+          <strong>❌ Packaging seriously damaged or label mismatch</strong>
+          <small>Multiple bags open or damaged, or label does not match the material ordered.</small>
+        </span>
+      </label>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <h2><span class="section-num">4</span> Quantity and Weight Check</h2>
+    <div class="checklist">
+      <label class="check-item">
+        <input type="radio" name="quantity_check" value="pass" onchange="updateProgress()">
+        <span class="check-label">
+          <strong>✅ Quantity matches order within ±2%</strong>
+          <small>Actual weight on delivery matches the quantity requested within acceptable tolerance.</small>
+        </span>
+      </label>
+      <label class="check-item">
+        <input type="radio" name="quantity_check" value="minor" onchange="updateProgress()">
+        <span class="check-label">
+          <strong>⚠️ Quantity short by more than 2% but less than 10%</strong>
+          <small>Delivery is short but sufficient for current production needs. Store to be notified.</small>
+        </span>
+      </label>
+      <label class="check-item">
+        <input type="radio" name="quantity_check" value="fail" onchange="updateProgress()">
+        <span class="check-label">
+          <strong>❌ Quantity short by more than 10% or significantly over</strong>
+          <small>Delivery is substantially different from what was ordered. Requires investigation.</small>
+        </span>
+      </label>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <h2><span class="section-num">5</span> Previous Batch Performance</h2>
+    <div class="checklist">
+      <label class="check-item">
+        <input type="radio" name="prev_batch" value="good" onchange="updateProgress()">
+        <span class="check-label">
+          <strong>✅ Previous batch from same source performed well</strong>
+          <small>No quality problems, excess waste, or lumps were linked to the previous delivery of this material.</small>
+        </span>
+      </label>
+      <label class="check-item">
+        <input type="radio" name="prev_batch" value="unknown" onchange="updateProgress()">
+        <span class="check-label">
+          <strong>⚠️ No record of previous batch performance</strong>
+          <small>This is a new supplier, new batch reference, or previous performance was not recorded.</small>
+        </span>
+      </label>
+      <label class="check-item">
+        <input type="radio" name="prev_batch" value="poor" onchange="updateProgress()">
+        <span class="check-label">
+          <strong>❌ Previous batch from same source caused quality problems</strong>
+          <small>Lumps, excess waste, or colour inconsistencies were linked to a previous delivery of this material.</small>
+        </span>
+      </label>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <h2><span class="section-num">6</span> Urgency of Production Need</h2>
+    <div class="checklist">
+      <label class="check-item">
+        <input type="radio" name="urgency" value="low" onchange="updateProgress()">
+        <span class="check-label">
+          <strong>✅ Adequate stock of this material already held</strong>
+          <small>Production can continue without this batch. A quarantine or rejection will not cause a stoppage.</small>
+        </span>
+      </label>
+      <label class="check-item">
+        <input type="radio" name="urgency" value="medium" onchange="updateProgress()">
+        <span class="check-label">
+          <strong>⚠️ This material is needed within 1 to 2 shifts</strong>
+          <small>Production can continue briefly without it, but a replacement will be needed soon.</small>
+        </span>
+      </label>
+      <label class="check-item">
+        <input type="radio" name="urgency" value="high" onchange="updateProgress()">
+        <span class="check-label">
+          <strong>❌ Production will stop today without this material</strong>
+          <small>No stock held. Rejection will cause an immediate production stoppage.</small>
+        </span>
+      </label>
+    </div>
+  </div>
+
+  <button class="run-btn" onclick="getDecision()">🔍 Get Decision</button>
+  <button class="reset-btn" onclick="resetForm()">↺ Reset Form</button>
+
+  <!-- Result Panel -->
+  <div class="result-panel" id="result-panel">
+    <div class="result-verdict" id="result-verdict"></div>
+    <div class="result-summary" id="result-summary"></div>
+    <div class="action-list" id="action-list"></div>
+    <div class="result-ref" id="result-ref"></div>
+  </div>
+
+  <!-- Log -->
+  <div class="log-section">
+    <h2>
+      Session Decision Log
+      <button class="clear-log-btn" onclick="clearLog()">Clear Log</button>
+    </h2>
+    <div id="log-container">
+      <div class="empty-log">No decisions logged yet. Complete a check above to begin.</div>
+    </div>
+  </div>
+
+</div><!-- end .main -->
+
+<div class="footer">
+  INTERNAL | Rumbu Industries Group | AI Assistant Programme | Deliverable #28 |
+  Adamu Nuhu Bari, AI Assistant Trainee, ED2 Office | 22 Jun 2026
+</div>
+
+<script>
+var decisionLog = [];
+
+function updateProgress() {
+  var fields = [
+    document.getElementById('material').value,
+    document.getElementById('quantity').value,
+    document.querySelector('input[name="appearance"]:checked'),
+    document.querySelector('input[name="packaging"]:checked'),
+    document.querySelector('input[name="quantity_check"]:checked'),
+    document.querySelector('input[name="prev_batch"]:checked'),
+    document.querySelector('input[name="urgency"]:checked'),
+  ];
+  var filled = fields.filter(function(f) { return f !== null && f !== '' && f !== undefined; }).length;
+  document.getElementById('progress-bar').style.width = Math.round((filled / 7) * 100) + '%';
+}
+
+function getDecision() {
+  var material       = document.getElementById('material').value;
+  var quantity       = document.getElementById('quantity').value;
+  var batch          = document.getElementById('batch').value;
+  var checker        = document.getElementById('checker').value;
+  var appearance     = document.querySelector('input[name="appearance"]:checked');
+  var packaging      = document.querySelector('input[name="packaging"]:checked');
+  var qty_check      = document.querySelector('input[name="quantity_check"]:checked');
+  var prev_batch     = document.querySelector('input[name="prev_batch"]:checked');
+  var urgency        = document.querySelector('input[name="urgency"]:checked');
+
+  // Validation
+  if (!material) { alert('Please select a material type.'); return; }
+  if (!appearance || !packaging || !qty_check || !prev_batch || !urgency) {
+    alert('Please answer all 5 inspection questions before getting a decision.');
+    return;
+  }
+
+  var aVal = appearance.value;
+  var pVal = packaging.value;
+  var qVal = qty_check.value;
+  var bVal = prev_batch.value;
+  var uVal = urgency.value;
+
+  // ── Decision logic ──────────────────────────────────────────────────────
+  var verdict, panelClass, verdictClass, summary, actions, ref;
+
+  // Count fails and minors
+  var fails   = [aVal, pVal, qVal].filter(function(v){ return v === 'fail'; }).length;
+  var minors  = [aVal, pVal, qVal].filter(function(v){ return v === 'minor'; }).length;
+  var badBatch = bVal === 'poor';
+  var unknownBatch = bVal === 'unknown';
+  var critical = uVal === 'high';
+
+  if (fails >= 2) {
+    // Two or more hard fails → Reject regardless of urgency
+    verdict      = '❌ REJECT — Do Not Use';
+    panelClass   = 'result-reject';
+    verdictClass = 'verdict-reject';
+    summary = 'This delivery has ' + fails + ' critical inspection failures. ' +
+              'Using this material carries a high risk of increased waste generation ' +
+              (material.includes('Masterbatch') || material.includes('Calcium') ?
+               ', colour inconsistencies, and lump formation ' : '') +
+              'on the production line. ' +
+              (critical ?
+               'Although production will be affected by rejection, the risk of ' +
+               'feeding sub-standard material into 74 machines outweighs the short-term ' +
+               'production loss. Escalate immediately to the Plant Manager.' :
+               'Return the delivery to the Raw Materials Store and notify the ' +
+               'Store Manager in writing.');
+    actions = [
+      'Do not unload or move material to the production floor.',
+      'Label the delivery clearly as REJECTED — DO NOT USE.',
+      'Notify the Store Manager in writing (use Email Template 7 — Diplomatic) ' +
+        'stating the specific failures observed.',
+      'Complete the rejection entry in the Store Issues tracker (6b — Store Issues).',
+      'Escalate to the Department Manager immediately.',
+      critical ? 'URGENT: Notify the Plant Manager of the production impact and ' +
+        'request emergency restocking.' : 'Request replacement delivery with reference to this rejection.',
+      'Document the rejection in the Issue and Risk Register (IR-06).',
+    ];
+    ref = 'Register reference: IR-06 — Materials Quality Issue (Open). ' +
+          'Escalation: Department Manager → Plant Manager if production is at risk.';
+
+  } else if (fails === 1 || badBatch || (minors >= 2)) {
+    // One hard fail, known bad history, or multiple minors → Quarantine
+    verdict      = '⚠️ QUARANTINE — Hold Pending Review';
+    panelClass   = 'result-quarantine';
+    verdictClass = 'verdict-quarantine';
+    var reasons = [];
+    if (fails === 1) reasons.push('1 critical inspection failure');
+    if (badBatch)    reasons.push('previous batch from this source caused production problems');
+    if (minors >= 2) reasons.push('multiple minor inspection concerns');
+    summary = 'This delivery has raised concerns: ' + reasons.join('; ') + '. ' +
+              'The material should be held separately and not used on the production ' +
+              'line until the Department Manager has reviewed and authorised use. ' +
+              (critical ?
+               'Given the urgency of production need, the Department Manager may ' +
+               'choose to authorise conditional use of part of the batch while ' +
+               'investigation continues — this decision must be documented.' :
+               'Production can continue on existing stock while this batch is reviewed.');
+    actions = [
+      'Move material to a clearly labelled holding area away from the production floor.',
+      'Label clearly: QUARANTINE — AWAITING REVIEW — DO NOT USE.',
+      'Notify the Department Manager immediately with details of the concern.',
+      'Record the quarantine in the Store Issues tracker (6b — Store Issues).',
+      badBatch ?
+        'Request the Store Manager to investigate the source of the recurring quality issue.' :
+        'Arrange a small trial run on 1 machine if the Department Manager authorises it, ' +
+        'and monitor for waste or lump generation before committing the full batch.',
+      'Document the outcome (Accept after trial / Reject) within 24 hours.',
+      'Update the Issue and Risk Register (IR-06) with this event.',
+    ];
+    ref = 'Register reference: IR-06 — Materials Quality Issue (Open). ' +
+          'Decision authority: Department Manager. Timeline: Review within 1 shift.';
+
+  } else if (minors === 1 || unknownBatch) {
+    // One minor concern or unknown history → Conditional Accept
+    verdict      = '✅ ACCEPT — With Monitoring';
+    panelClass   = 'result-accept';
+    verdictClass = 'verdict-accept';
+    summary = 'This delivery meets the minimum acceptance standard but has ' +
+              (minors === 1 ? 'a minor concern' : 'an unknown batch history') +
+              ' that warrants monitoring during the first production run. ' +
+              'Accept the material and use it, but monitor the first machines ' +
+              'using this batch closely for the first 30 minutes of production.';
+    actions = [
+      'Accept the delivery and log the receipt in the Store Issues tracker.',
+      'Note the minor concern or unknown history on the acceptance record.',
+      'Instruct the Shift Leader to monitor the first 2 to 3 machines using ' +
+        'this batch for the first 30 minutes of the shift.',
+      'If excess waste or lumps appear in the first run, stop use and quarantine ' +
+        'the remaining stock immediately.',
+      'Record batch performance in the Production Tracker (6a) against this ' +
+        'delivery reference for future comparison.',
+      unknownBatch ?
+        'Start a batch performance record for this supplier/source to build ' +
+        'a reference for future deliveries.' : '',
+    ].filter(function(a){ return a !== ''; });
+    ref = 'Register reference: IR-06 — Materials Quality Issue (Open). ' +
+          'Monitoring responsibility: Shift Leader. Duration: First 30 minutes of production.';
+
+  } else {
+    // All clear → Full Accept
+    verdict      = '✅ ACCEPT — Full Clearance';
+    panelClass   = 'result-accept';
+    verdictClass = 'verdict-accept';
+    summary = 'This delivery has passed all inspection criteria. The material ' +
+              'is cleared for immediate use on the production line. No additional ' +
+              'monitoring is required beyond normal production observation.';
+    actions = [
+      'Accept the delivery and log the receipt in the Store Issues tracker (6b).',
+      'Move material to the designated storage area on the production floor.',
+      'Confirm receipt to the Store Manager.',
+      'Record the batch reference in the Production Tracker (6a) for traceability.',
+    ];
+    ref = 'All criteria passed. No escalation required.';
+  }
+
+  // ── Display result ──────────────────────────────────────────────────────
+  var panel = document.getElementById('result-panel');
+  panel.className = 'result-panel show ' + panelClass;
+
+  document.getElementById('result-verdict').innerHTML =
+    '<span class="' + verdictClass + '">' + verdict + '</span>';
+  document.getElementById('result-summary').textContent = summary;
+
+  var actionHtml = '';
+  actions.forEach(function(a, i) {
+    actionHtml += '<div class="action-item"><span class="action-num">' +
+                  (i+1) + '</span><span>' + a + '</span></div>';
+  });
+  document.getElementById('action-list').innerHTML = actionHtml;
+  document.getElementById('result-ref').innerHTML =
+    '<strong>Register / escalation:</strong> ' + ref;
+
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // ── Log the decision ────────────────────────────────────────────────────
+  var now = new Date();
+  var ts  = now.toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'}) +
+            ' ' + now.toLocaleTimeString('en-GB', {hour:'2-digit',minute:'2-digit'});
+  var verdictShort = fails >= 2 ? 'reject' :
+                     (fails === 1 || badBatch || minors >= 2) ? 'quarantine' : 'accept';
+
+  decisionLog.unshift({
+    ts: ts,
+    material: material || '—',
+    qty: quantity ? quantity + ' KG' : '—',
+    batch: batch || '—',
+    checker: checker || '—',
+    verdict: verdictShort,
+    label: verdict,
+  });
+
+  renderLog();
+}
+
+function renderLog() {
+  var container = document.getElementById('log-container');
+  if (decisionLog.length === 0) {
+    container.innerHTML = '<div class="empty-log">No decisions logged yet.</div>';
+    return;
+  }
+  var html = '<table class="log-table"><thead><tr>' +
+    '<th>Time</th><th>Material</th><th>Qty</th>' +
+    '<th>Batch Ref</th><th>Checked By</th><th>Decision</th>' +
+    '</tr></thead><tbody>';
+  decisionLog.forEach(function(row) {
+    html += '<tr><td>' + row.ts + '</td><td>' + row.material +
+            '</td><td>' + row.qty + '</td><td>' + row.batch +
+            '</td><td>' + row.checker + '</td><td>' +
+            '<span class="badge badge-' + row.verdict + '">' +
+            row.verdict.toUpperCase() + '</span></td></tr>';
+  });
+  html += '</tbody></table>';
+  container.innerHTML = html;
+}
+
+function clearLog() {
+  if (decisionLog.length === 0) return;
+  if (confirm('Clear all session log entries?')) {
+    decisionLog = [];
+    renderLog();
+  }
+}
+
+function resetForm() {
+  document.getElementById('material').value = '';
+  document.getElementById('quantity').value = '';
+  document.getElementById('batch').value    = '';
+  document.getElementById('checker').value  = '';
+  document.querySelectorAll('input[type="radio"]').forEach(function(r) {
+    r.checked = false;
+  });
+  document.getElementById('result-panel').className = 'result-panel';
+  document.getElementById('progress-bar').style.width = '0%';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
